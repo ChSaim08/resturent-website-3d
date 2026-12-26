@@ -1,0 +1,2105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sky: #cfe0ea;
+  --color-marigold: #f5b83d;
+  --color-ember: #e8502a;
+  --color-aubergine: #3a1a40;
+  --color-midnight: #101b3d;
+  --color-ink: #2b1430;
+  --color-butter: #fbefc6;
+  --color-char: #1a0b16;
+}
+
+@theme inline {
+  --font-display: var(--font-imbue);
+  --font-urdu: var(--font-gulzar);
+  --font-sans: var(--font-schibsted);
+}
+
+body {
+  background: var(--color-sky);
+  color: var(--color-ink);
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Two colours, so the ring shows on every background. */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--color-butter);
+}
+
+/* These sit against an edge that would cut an outer ring off. */
+:is(.phone-bar-link, .menu-jump a, .phone-menu-link):focus-visible,
+.reserve-choice:has(:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: -6px;
+  box-shadow: none;
+}
+
+.reserve-choice :focus-visible,
+.reserve:focus-visible,
+.phone-menu:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Keeps focused things clear of the bars. */
+html {
+  scroll-padding-block: 4.75rem var(--dock);
+}
+
+main {
+  overflow-x: clip;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 40;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.875rem;
+  background: var(--color-marigold);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  translate: 0 -200%;
+}
+
+/* Headings only receive focus from code, to announce a new step. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.display {
+  font-family: var(--font-display), serif;
+  font-optical-sizing: auto;
+}
+
+/* Nastaliq needs generous line height or its strokes get clipped. */
+.urdu {
+  font-family: var(--font-urdu), serif;
+  line-height: 2;
+}
+
+/* ---------- The opening scene ---------- */
+
+.opening-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--frame);
+  overflow: hidden;
+  background: linear-gradient(#a9cbdd, #f6dcae 45%, #f5a765 75%);
+}
+
+.opening-finale {
+  padding: 3.5rem 1.25rem 1rem;
+  background: var(--color-marigold);
+  text-align: center;
+}
+
+.nightfall-finale {
+  position: absolute;
+  inset: auto 1.25rem 7svh;
+  color: var(--color-butter);
+  text-align: center;
+}
+
+/* A 3D scene waits invisibly under its drawing, then they swap. */
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+[data-live] .scene-canvas {
+  opacity: 1;
+  transition: opacity 0.7s;
+}
+
+/* The drawings are only for browsers without 3D and for visitors who prefer less motion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-flat]) .scene-drawing {
+    visibility: hidden;
+  }
+}
+
+.opening-strip {
+  position: relative;
+  z-index: 1;
+  background: var(--color-ink);
+}
+
+/* Room to fly. The frame stays put while the camera travels. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .opening {
+    height: 380svh;
+  }
+  .opening-frame {
+    position: sticky;
+    top: 0;
+    height: var(--frame);
+  }
+  html:not([data-flat]) .opening-still {
+    position: absolute;
+    inset: 0;
+  }
+  html:not([data-flat]) .opening-still img {
+    object-position: 50% 0;
+  }
+  html:not([data-flat]) .opening-strip {
+    margin-top: auto;
+  }
+  /* The headline is written on the cloth, and the cloth then becomes the next scene. */
+  html:not([data-flat]) .opening-finale {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 max(1.25rem, 24vw);
+    background: linear-gradient(transparent 78%, var(--color-marigold) 99%);
+    opacity: calc((var(--reached, var(--flight, 0)) - 0.88) * 14);
+    pointer-events: none;
+  }
+  html:not([data-flat]) .opening-finale > * {
+    translate: 0 clamp(0px, (0.96 - var(--reached, var(--flight, 0))) * 900px, 90px);
+  }
+  html:not([data-flat]) .nightfall-finale {
+    opacity: calc((var(--reached, var(--flight, 0)) - 0.84) * 9);
+    translate: 0 clamp(0px, (0.94 - var(--reached, var(--flight, 0))) * 700px, 130px);
+  }
+  /* The sky carries on into the next scene without an edge. */
+  .nightfall-frame::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 55% 0 0;
+    background: linear-gradient(transparent, var(--color-midnight) 92%);
+    opacity: calc((var(--flight, 0) - 0.8) * 5);
+    pointer-events: none;
+  }
+  .nightfall-finale {
+    z-index: 2;
+  }
+  .nightfall-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--color-aubergine), transparent 26%);
+    opacity: calc(1 - var(--flight, 0) * 7);
+    pointer-events: none;
+  }
+  html[data-flat] .nightfall-frame::after {
+    display: none;
+  }
+  html:not([data-flat]) .opening-strip {
+    translate: 0 clamp(0%, var(--flight, 0) * 480%, 101%);
+  }
+}
+
+.opening-still {
+  position: relative;
+  flex: 1;
+  min-height: 60svh;
+}
+
+.opening-still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+}
+
+/* ---------- The later scenes ---------- */
+
+.scene {
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.scene-title {
+  margin-top: 0.12em;
+  max-width: 11em;
+  font-size: clamp(4rem, 11.5vw, 11.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Colour only ever changes here, where there is no text to make unreadable. */
+.dusk {
+  height: 12svh;
+  min-height: 6rem;
+  background-image: linear-gradient(in oklab, var(--tw-gradient-from), var(--tw-gradient-to));
+}
+
+/* The last light goes in one short band: marigold, ember, dark. */
+.dusk-to-char {
+  height: 26svh;
+  background-image: linear-gradient(in oklab, var(--color-marigold), var(--color-ember) 42%, var(--color-char));
+}
+
+.gallery {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  margin-top: clamp(3rem, 6vw, 6rem);
+  padding: 0.5rem 1.25rem 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-color: var(--color-marigold) transparent;
+}
+
+/* Matches PINNED in side-scroll.tsx. */
+@media (min-width: 768px) and (min-height: 600px) and (max-aspect-ratio: 23/10) and (prefers-reduced-motion: no-preference) {
+  .gallery-track {
+    height: 230svh;
+  }
+  .gallery {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-items: center;
+    padding-top: 5rem;
+    margin-top: 0;
+    scroll-snap-type: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .gallery {
+    padding-inline: 2.5rem;
+    scroll-padding-inline: 2.5rem;
+  }
+}
+
+.gallery-frame {
+  height: 66svh;
+}
+
+@media (max-width: 767px) {
+  /* One card in the middle, with a piece of the next one always showing. */
+  .gallery {
+    gap: 0.875rem;
+    padding-inline: 13vw;
+    margin-top: 2.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .gallery .gallery-plate {
+    scroll-snap-align: center;
+  }
+  .gallery-frame {
+    width: 74vw;
+    height: min(98vw, 58svh);
+  }
+}
+
+.footer-name {
+  font-size: 40vw;
+  font-weight: 900;
+  line-height: 0.76;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-aubergine);
+}
+
+/* ---------- One long shot (the grill, the chai): still version first ---------- */
+
+.shot {
+  position: relative;
+  background: var(--ground);
+  color: var(--color-butter);
+}
+
+.shot-title {
+  padding: 3rem 1.25rem 2.5rem;
+}
+
+.shot-list {
+  display: grid;
+  gap: 3rem;
+  padding-bottom: 4rem;
+}
+
+.shot-picture {
+  width: 100%;
+  height: 58svh;
+  object-fit: cover;
+}
+
+.shot-words {
+  padding: 2rem 1.25rem 0;
+}
+
+@media (min-width: 768px) {
+  .shot-title,
+  .shot-words {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* With 3D the headline is built into the scene, and the words appear beside the camera's path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-flat]) .shot {
+    height: 520svh;
+  }
+  html:not([data-flat]) .shot-frame {
+    position: sticky;
+    top: 0;
+    height: var(--frame);
+    overflow: hidden;
+  }
+  /* Shade behind the words, and soft edges into the scenes above and below. */
+  html:not([data-flat]) .shot-frame::before,
+  html:not([data-flat]) .shot-frame::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+  html:not([data-flat]) .shot-frame::before {
+    background: radial-gradient(ellipse 62% 88% at 0% 100%, color-mix(in srgb, var(--ground) 94%, transparent) 25%, color-mix(in srgb, var(--ground) 60%, transparent) 58%, transparent);
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  html:not([data-flat]) .shot:is(:not([data-beat="0"]), :has(.shot-words:focus-within)) .shot-frame::before {
+    opacity: 1;
+  }
+  html:not([data-flat]) .shot-frame::after {
+    background:
+      linear-gradient(var(--ground), transparent 16%),
+      linear-gradient(transparent 80%, var(--ground));
+  }
+  html:not([data-flat]) .shot-title {
+    position: absolute;
+    z-index: 2;
+    inset: 13svh 0 auto;
+    padding-block: 0;
+    opacity: calc(1 - var(--flight, 0) * 26);
+  }
+  html:not([data-flat]) .shot-title h2 {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  html:not([data-flat]) .shot-picture {
+    display: none;
+  }
+  html:not([data-flat]) :is(.shot-list, .shot-moment) {
+    display: block;
+    padding: 0;
+  }
+  html:not([data-flat]) .shot-words {
+    position: absolute;
+    z-index: 2;
+    inset: auto auto 0 0;
+    max-width: 46rem;
+    padding-block: 0 clamp(1.75rem, 7svh, 4.5rem);
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 36px;
+    transition:
+      opacity 0.3s,
+      translate 0.3s;
+  }
+  html:not([data-flat]) :is(
+    .shot[data-beat="1"] li:nth-child(1),
+    .shot[data-beat="2"] li:nth-child(2),
+    .shot[data-beat="3"] li:nth-child(3)
+  ) .shot-words,
+  html:not([data-flat]) .shot-words:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+    translate: 0 0;
+    transition:
+      opacity 0.6s 0.2s,
+      translate 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (max-width: 767px) {
+    html:not([data-flat]) .shot-title {
+      top: 11svh;
+    }
+    html:not([data-flat]) .shot-frame::before {
+      background: linear-gradient(transparent 48%, color-mix(in srgb, var(--ground) 94%, transparent) 74%);
+    }
+  }
+}
+
+/* On squarer screens the food fills the middle, so the shade behind the words is stronger. */
+@media (min-width: 768px) and (max-aspect-ratio: 3/2) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-flat]) .shot-frame::before {
+    background: linear-gradient(transparent 44%, color-mix(in srgb, var(--ground) 80%, transparent) 66%, var(--ground) 90%);
+  }
+}
+
+/* ---------- Nightfall ---------- */
+
+.nightfall {
+  view-timeline: --night;
+  position: relative;
+}
+
+.nightfall-frame {
+  position: relative;
+  height: 95svh;
+  overflow: hidden;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .nightfall {
+    height: 340svh;
+  }
+  .nightfall-frame {
+    position: sticky;
+    top: 0;
+    height: var(--frame);
+  }
+}
+
+.nightfall-drawing {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(in oklab, var(--color-aubergine), var(--color-midnight) 80%);
+}
+
+.nightfall-moon {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(34vw, 30svh);
+  margin-left: calc(min(34vw, 30svh) / -2);
+}
+
+.nightfall-wire {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: max(100%, 60rem);
+  translate: -50% 0;
+}
+
+/* ---------- Motion tied to scrolling ---------- */
+
+.logo-sun {
+  fill: var(--color-ember);
+}
+
+.logo-moon {
+  fill: var(--color-butter);
+  translate: 0 24px;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .logo-sun {
+      animation: logo-sun linear both;
+      animation-duration: 1ms;
+      animation-timeline: scroll(root);
+    }
+    .logo-moon {
+      animation: logo-moon linear both;
+      animation-duration: 1ms;
+      animation-timeline: scroll(root);
+    }
+
+    .drift {
+      animation: drift linear both;
+      animation-duration: 1ms;
+      animation-timeline: view();
+    }
+
+    .nightfall-moon {
+      animation: moonrise linear both;
+      animation-duration: 1ms;
+      animation-timeline: --night;
+      animation-range: cover 15% cover 62%;
+    }
+
+    .nightfall-lit {
+      animation: light-up linear both;
+      animation-duration: 1ms;
+      animation-timeline: --night;
+      animation-range: cover calc(24% + var(--i) * 2.4%) cover calc(27% + var(--i) * 2.4%);
+    }
+  }
+}
+
+@keyframes logo-sun {
+  0% {
+    translate: 0 0;
+  }
+  72%,
+  100% {
+    translate: 0 20px;
+  }
+}
+
+@keyframes logo-moon {
+  0%,
+  72% {
+    translate: 0 24px;
+  }
+  86%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 4svh;
+  }
+  to {
+    translate: 0 -4svh;
+  }
+}
+
+@keyframes moonrise {
+  from {
+    translate: 0 62svh;
+  }
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Page changes and menu filtering ---------- */
+
+::view-transition-old(.page-out) {
+  animation: page-hold 0.8s cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-in 0.8s cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+
+/* The bars stay in front while the next page rises over the old one. */
+::view-transition-group(site-header),
+::view-transition-group(phone-bar) {
+  z-index: 10;
+}
+
+::view-transition-group(.dish) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The old page sinks back and darkens as the next one covers it. */
+@keyframes page-hold {
+  to {
+    translate: 0 -14svh;
+    filter: brightness(0.45);
+  }
+}
+
+@keyframes page-in {
+  from {
+    translate: 0 100svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Navigation ---------- */
+
+.site-header {
+  --bar: var(--color-sky);
+  --button: var(--color-ink);
+  --button-text: var(--color-butter);
+  position: fixed;
+  z-index: 20;
+  view-transition-name: site-header;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.75rem;
+  padding-inline: 1.25rem;
+  background: var(--bar);
+  color: var(--color-ink);
+}
+
+/* Only the opening sky is a gradient; every other page starts on a flat colour. */
+.site-header[data-top][data-tone="sky"] {
+  background: linear-gradient(color-mix(in srgb, var(--color-sky) 85%, transparent), transparent);
+}
+
+.site-header[data-tone="marigold"] {
+  --bar: var(--color-marigold);
+}
+
+.site-header[data-tone="ember"] {
+  --bar: var(--color-ember);
+}
+
+.site-header:is([data-tone="char"], [data-tone="karahi"], [data-tone="aubergine"], [data-tone="midnight"]) {
+  --bar: var(--color-aubergine);
+  --button: var(--color-marigold);
+  --button-text: var(--color-ink);
+  color: var(--color-butter);
+}
+
+.site-header[data-tone="char"] {
+  --bar: var(--color-char);
+}
+
+.site-header[data-tone="karahi"] {
+  --bar: #6b2a4a;
+}
+
+.site-header[data-tone="midnight"] {
+  --bar: var(--color-midnight);
+}
+
+.site-header[data-clear],
+.site-header[data-tone="dawn"] {
+  background: transparent;
+}
+
+/* Over a moving scene: no solid band, only a little shade behind the name. */
+.site-header[data-tone="flight"] {
+  background: transparent;
+  color: var(--color-butter);
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -2.5rem;
+  background: linear-gradient(rgb(26 11 22 / 0.82), rgb(26 11 22 / 0.5) 45%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.site-header[data-tone="flight"]::before {
+  opacity: 1;
+}
+
+/* An ember sun would vanish on an ember bar. */
+.site-header[data-tone="ember"] .logo-sun {
+  fill: var(--color-marigold);
+}
+
+.site-header-reserve {
+  height: 2.75rem;
+  padding-inline: 1.5rem;
+  background: var(--button);
+  color: var(--button-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .site-header {
+    height: 4.5rem;
+    padding-inline: 2.5rem;
+  }
+}
+
+:root {
+  /* Height of a full-screen scene. Phones use the tallest the window can get, so hiding the address bar never leaves a gap. */
+  --frame: 100lvh;
+  /* What the address bar and the floating bar may cover at the bottom of a scene. */
+  --dock: calc(4.75rem + env(safe-area-inset-bottom));
+  --covered: calc(100lvh - 100svh + var(--dock));
+}
+
+/* Sits on the bottom edge, so nothing on the page can show underneath it. */
+.phone-bar {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  view-transition-name: phone-bar;
+  height: var(--dock);
+  padding: 0.375rem 0.625rem calc(0.375rem + env(safe-area-inset-bottom));
+  background: var(--color-ink);
+  color: var(--color-butter);
+  /* Sliding a finger here moves the mark, not the page. */
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The groove the yellow mark slides in. */
+.phone-bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 100%;
+  border-radius: 99rem;
+  background: color-mix(in srgb, var(--color-butter) 9%, var(--color-ink));
+}
+
+.phone-bar-link,
+.phone-bar-ink > span {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 99rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.phone-bar-link {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-bar-link[data-on] {
+  cursor: grab;
+}
+
+.phone-bar[data-hold="drag"] * {
+  cursor: grabbing;
+}
+
+.phone-bar-ink {
+  --at: var(--tab);
+  --gap: 0.25rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: inherit;
+  background: var(--color-marigold);
+  color: var(--color-ink);
+  pointer-events: none;
+  clip-path: inset(
+    var(--gap) calc((3 - var(--at)) * 25% + var(--gap)) var(--gap) calc(var(--at) * 25% + var(--gap)) round 99rem
+  );
+}
+
+.phone-bar-ink[data-off] {
+  opacity: 0;
+}
+
+/* Held, the mark swells to fill the groove. */
+.phone-bar[data-hold] .phone-bar-ink {
+  --gap: 0rem;
+}
+
+.phone-bar[data-hold="drag"] .phone-bar-ink {
+  --at: var(--drag);
+  opacity: 1;
+}
+
+/* The yellow layer would hide the focus ring of the tab it covers. */
+.phone-bar:not([data-hold]) .phone-bar-link:focus-visible {
+  z-index: 1;
+}
+
+.phone-bar:not([data-hold]) .phone-bar-link[data-on]:focus-visible {
+  color: var(--color-ink);
+}
+
+/* During a page change show the live bar, not a fading picture of it. */
+::view-transition-old(phone-bar) {
+  display: none;
+}
+
+::view-transition-new(phone-bar) {
+  animation: none;
+}
+
+.phone-bar-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-bar-ink {
+    transition:
+      clip-path 0.42s cubic-bezier(0.3, 1.3, 0.5, 1),
+      opacity 0.2s;
+  }
+  /* Close behind the finger, with just enough ease to hide its jitter. */
+  .phone-bar[data-hold="drag"] .phone-bar-ink {
+    transition-duration: 0.07s, 0.1s;
+    transition-timing-function: linear;
+  }
+  .phone-bar-icon {
+    transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .phone-bar-link:active .phone-bar-icon {
+    scale: 0.88;
+  }
+  .phone-bar-ink > [data-over] .phone-bar-icon {
+    scale: 1.14;
+  }
+}
+
+.site-footer {
+  padding-bottom: calc(var(--dock) + 1.25rem);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --frame: 100svh;
+    --dock: 0rem;
+    --covered: 0rem;
+  }
+  .phone-bar {
+    display: none;
+  }
+  .site-footer {
+    padding-bottom: 1.5rem;
+  }
+}
+
+.nav-link {
+  padding-block: 0.6rem;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 2px;
+}
+
+.nav-link:hover,
+.nav-link[aria-current] {
+  text-decoration-line: underline;
+}
+
+/* ---------- Choices, shared by the menu filter and the Reserve panel ---------- */
+
+.reserve-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: 2px solid currentColor;
+  border-radius: 0.875rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.reserve-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.reserve-choice:has(:checked) {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-butter);
+}
+
+.text-butter .reserve-choice:has(:checked) {
+  background: var(--color-marigold);
+  border-color: var(--color-marigold);
+  color: var(--color-ink);
+}
+
+.reserve-choice:has(:disabled) {
+  border-style: dashed;
+  border-width: 1px;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Reserve panel ---------- */
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.reserve {
+  width: min(100vw, 40rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  /* Stays put while it slides away in browsers that take it off the top layer at once. */
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 0 auto;
+  margin: 0;
+  background: transparent;
+  overscroll-behavior: contain;
+}
+
+.reserve::backdrop {
+  background: rgb(26 11 22 / 0.72);
+}
+
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e8502a;
+}
+
+.reserve-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 1.5rem 1.25rem 0;
+  background:
+    radial-gradient(26rem 15rem at 100% 0, color-mix(in srgb, var(--glow) 42%, transparent), transparent),
+    var(--color-ink);
+}
+
+.reserve-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgb(26 11 22 / 0.45);
+  cursor: pointer;
+}
+
+.reserve-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.reserve-guests {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+  border-radius: 1rem;
+  background: rgb(251 239 198 / 0.09);
+}
+
+/* One row to swipe on phones. */
+.reserve-days {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline: -1.25rem;
+  padding: 0.25rem 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+}
+
+.reserve-day {
+  flex: 0 0 4.25rem;
+  padding-block: 0.6rem;
+  scroll-snap-align: start;
+}
+
+.reserve .reserve-choice {
+  border: 0;
+  border-radius: 0.875rem;
+  background: rgb(251 239 198 / 0.09);
+}
+
+.reserve .reserve-choice:has(:checked) {
+  background: var(--color-marigold);
+}
+
+.reserve .reserve-choice:has(:disabled) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(251 239 198 / 0.3);
+}
+
+.reserve-time {
+  min-height: 3rem;
+  font-weight: 600;
+}
+
+.reserve-foot {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: auto -1.25rem 0;
+  padding: 0.875rem 1.25rem calc(0.875rem + env(safe-area-inset-bottom));
+  background: var(--color-ink);
+  box-shadow: 0 -1px 0 rgb(251 239 198 / 0.14);
+}
+
+.reserve-ticket {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: rgb(251 239 198 / 0.09);
+  font-size: 1.125rem;
+}
+
+.reserve .reserve-submit {
+  min-height: 3.5rem;
+  border-radius: 1rem;
+  font-size: 1.125rem;
+}
+
+.reserve .reserve-field:not([aria-invalid="true"]) {
+  border: 2px solid rgb(251 239 198 / 0.5);
+}
+
+.reserve-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.reserve-step {
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 50%;
+  background: rgb(251 239 198 / 0.14);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.reserve-step[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.reserve-field {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 2px solid currentColor;
+  padding: 0.8rem 0.9rem;
+  background: transparent;
+  font-size: 1.125rem;
+}
+
+.reserve-field[aria-invalid="true"] {
+  border: 3px solid var(--color-marigold);
+}
+
+.reserve-error {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+
+.reserve-submit {
+  min-height: 4rem;
+  border-radius: 0.875rem;
+  background-color: var(--color-ink);
+  color: var(--color-butter);
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.text-butter .reserve-submit {
+  background-color: var(--color-marigold);
+  color: var(--color-ink);
+}
+
+/* ---------- Menu ---------- */
+
+.menu-board {
+  position: relative;
+}
+
+.menu-section {
+  padding: clamp(3.5rem, 8vw, 7rem) 1.25rem;
+}
+
+.menu-dish {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  row-gap: 0.35rem;
+}
+
+.menu-dish-name {
+  font-size: clamp(2.3rem, 4.6vw, 4.6rem);
+  font-weight: 420;
+  line-height: 1;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.menu-dish-urdu {
+  font-size: 1.5rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.menu-dish-detail {
+  grid-column: 1 / -1;
+  max-width: 40ch;
+  font-size: 1.125rem;
+  line-height: 1.375;
+}
+
+.menu-dish-price {
+  font-size: 1.125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.menu-photo {
+  display: none;
+}
+
+.menu-jump {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .menu-dish-thumb,
+  .menu-dish-photo {
+    display: none;
+  }
+}
+
+/* On a phone each dish is a row with its photo, and the whole row opens it. */
+@media (max-width: 767px) {
+  .menu-jump {
+    position: sticky;
+    z-index: 5;
+    top: 3.75rem;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--color-ink);
+    color: var(--color-butter);
+  }
+  .menu-jump a {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: 0.8rem;
+    font-weight: 500;
+  }
+  .menu-jump a[aria-current] {
+    background: var(--color-marigold);
+    color: var(--color-ink);
+  }
+  .menu-section {
+    padding-block: 2.75rem 3rem;
+    scroll-margin-top: 2.25rem;
+  }
+  .menu-list {
+    /* The board holds the tapped row in place itself. */
+    overflow-anchor: none;
+    gap: 0;
+    margin-top: 0.75rem;
+  }
+  .menu-dish {
+    position: relative;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    row-gap: 0.3rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  }
+  .menu-dish:first-child {
+    border-top: 0;
+  }
+  .menu-dish-name {
+    font-size: 2.35rem;
+    line-height: 0.95;
+  }
+  .menu-dish-name button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .menu-dish > * {
+    grid-column: 1;
+  }
+  .menu-dish-urdu {
+    justify-self: start;
+    margin-top: 0.25rem;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .menu-dish-price {
+    order: 1;
+    margin-top: 0.15rem;
+  }
+  .menu-dish-detail {
+    max-width: 30ch;
+    font-size: 1.0625rem;
+  }
+  .menu-dish-thumb {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+    width: 6.5rem;
+    height: 7.5rem;
+    object-fit: cover;
+  }
+  .menu-dish[data-open] .menu-dish-thumb {
+    display: none;
+  }
+  .menu-dish-photo {
+    order: -1;
+    grid-column: 1 / -1;
+    margin-bottom: 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .reserve-panel {
+    padding: 2rem 2.5rem 0;
+  }
+  .reserve-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .reserve-foot {
+    margin-inline: -2.5rem;
+    padding: 1.25rem 2.5rem;
+  }
+  .menu-section {
+    padding-inline: 2.5rem;
+  }
+  .menu-board[data-photos] .menu-section {
+    padding-right: calc(42vw + 3.5rem);
+  }
+  .menu-dish-name[data-active] {
+    font-weight: 800;
+  }
+  .menu-photo {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 42vw;
+    pointer-events: none;
+  }
+  .menu-photo-frame {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reserve-panel {
+    transition: --glow 0.6s;
+  }
+  .reserve {
+    transition:
+      translate 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      display 0.5s allow-discrete,
+      overlay 0.5s allow-discrete;
+    translate: 100% 0;
+  }
+  .reserve[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .reserve[open] {
+      translate: 100% 0;
+    }
+  }
+  .menu-dish-name {
+    transition: font-weight 0.25s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-far {
+    animation: settle 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --from: 60px;
+  }
+  .sky-mid {
+    animation: settle 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --from: 30px;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+
+/* ---------- Full-screen phone menu ---------- */
+
+.phone-menu-open {
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  width: 3rem;
+  height: 3rem;
+  margin-right: -0.6rem;
+  cursor: pointer;
+}
+
+.phone-menu-open span {
+  width: 1.75rem;
+  height: 2.5px;
+  background: currentColor;
+}
+
+.phone-menu-open[data-close] {
+  gap: 0;
+}
+
+.phone-menu-open[data-close] span {
+  rotate: 45deg;
+}
+
+.phone-menu-open[data-close] span + span {
+  margin-top: -2.5px;
+  rotate: -45deg;
+}
+
+.phone-menu {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--color-ink);
+  color: var(--color-butter);
+}
+
+.phone-menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-menu-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+  padding-inline: 1.25rem;
+}
+
+.phone-menu-pages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.phone-menu-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.25rem;
+  padding-inline: 1.25rem;
+  font-size: clamp(2.4rem, min(8.5svh, 14vw), 4.4rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.phone-menu-link[aria-current] .display {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.12em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-menu[open] .phone-menu-link {
+    animation: band 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .phone-menu-link:nth-child(2) {
+    animation-delay: 0.04s !important;
+  }
+  .phone-menu-link:nth-child(3) {
+    animation-delay: 0.08s !important;
+  }
+  .phone-menu-link:nth-child(4) {
+    animation-delay: 0.12s !important;
+  }
+  .phone-menu-link:nth-child(5) {
+    animation-delay: 0.16s !important;
+  }
+}
+
+@keyframes band {
+  from {
+    translate: 0 100svh;
+  }
+}
+
+/* ---------- Our Story ---------- */
+
+.story-word {
+  padding: 4.5rem 0 5rem;
+  overflow: hidden;
+}
+
+.story-urdu-box {
+  position: relative;
+}
+
+.story-urdu {
+  color: var(--color-ember);
+  font-size: clamp(11rem, min(34vw, 40svh), 36rem);
+  line-height: 1.55;
+  text-align: center;
+}
+
+.story-day {
+  view-timeline: --day;
+}
+
+.story-sky {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 42svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(var(--color-sky) 20%, #f8dc9b 65%, #f6a867);
+}
+
+.story-sun {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 20%;
+  width: min(46%, 30svh);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--color-ember);
+}
+
+@media (max-width: 767px) {
+  .story-sky {
+    height: 38svh;
+    /* The words fade out before they slide under the picture. */
+    box-shadow: 0 0.9rem 1.4rem 0.7rem var(--color-sky);
+  }
+}
+
+.story-skyline {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 42%;
+}
+
+.story-hour {
+  padding-top: 4.5rem;
+}
+
+@media (min-width: 768px) {
+  .story-day {
+    display: grid;
+    grid-template-columns: 1fr 46vw;
+  }
+  .story-sky {
+    order: 2;
+    height: 100svh;
+  }
+  .story-sun {
+    top: 16%;
+    width: 58%;
+  }
+  .story-hour {
+    padding-top: 22svh;
+  }
+}
+
+/* ---------- Private Events ---------- */
+
+@media (min-width: 768px) {
+  .events-top {
+    display: grid;
+    grid-template-columns: 1fr 42vw;
+    align-items: end;
+    height: max(100svh, 40rem);
+  }
+}
+
+.roof {
+  position: relative;
+}
+
+.roof-plan {
+  display: block;
+  width: 100%;
+  max-height: 58svh;
+}
+
+.roof[data-live] .scene-canvas {
+  inset: -8% -4%;
+  width: 108%;
+  height: 116%;
+}
+
+.event-range {
+  width: 100%;
+  height: 3rem;
+  margin-top: 1rem;
+  appearance: none;
+  background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat;
+  cursor: grab;
+}
+
+.event-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-marigold);
+}
+
+.event-range::-moz-range-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-marigold);
+}
+
+.event-range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.event-feast {
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+}
+
+.reserve-field[type="date"] {
+  min-height: 3.6rem;
+  color-scheme: dark;
+}
+
+/* ---------- Visit ---------- */
+
+.visit-day {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+  padding: 0.7rem 0;
+  font-size: clamp(0.875rem, 4.2vw, 1.25rem);
+  white-space: nowrap;
+}
+
+.visit-day[data-today] {
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  background: var(--color-marigold);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.building {
+  width: 100%;
+  height: 74svh;
+  view-timeline: --building;
+}
+
+.building-lantern {
+  translate: 220px 170px;
+}
+
+.climb-step {
+  padding-top: 4rem;
+}
+
+@media (min-width: 768px) {
+  .climb {
+    display: grid;
+    grid-template-columns: 42vw 1fr;
+    view-timeline: --climb;
+  }
+  .building {
+    position: sticky;
+    top: 5rem;
+    height: calc(100svh - 6rem);
+  }
+  .climb-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 88svh;
+    padding-top: 0;
+  }
+}
+
+/* ---------- Page not found ---------- */
+
+.cold-coals {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--frame);
+  isolation: isolate;
+}
+
+.cold-coals-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.55);
+}
+
+.cold-coals-photo[data-lit] {
+  filter: none;
+}
+
+/* A solid panel, so the text never sits directly on the photo. */
+.cold-coals-words {
+  width: min(100%, 46rem);
+  padding: 2rem 1.25rem 2.5rem;
+  background: var(--color-aubergine);
+}
+
+@media (min-width: 768px) {
+  .cold-coals-words {
+    padding: 2.5rem;
+  }
+}
+
+/* ---------- Motion for the other pages ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .cold-coals-photo {
+    transition: filter 1.4s ease-out;
+  }
+  .roof-table,
+  .roof-seat {
+    transition:
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.3s;
+  }
+  @supports (animation-timeline: scroll()) {
+    .story-sun {
+      animation: story-sun linear both;
+      animation-duration: 1ms;
+      animation-timeline: --day;
+      animation-range: contain;
+    }
+    .building-lantern {
+      animation: climb linear both;
+      animation-duration: 1ms;
+      animation-timeline: --building;
+      animation-range: cover 36% cover 62%;
+    }
+    @media (min-width: 768px) {
+      .building-lantern {
+        animation-timeline: --climb;
+        animation-range: contain 5% contain 90%;
+      }
+    }
+  }
+}
+
+@keyframes story-sun {
+  to {
+    translate: -50% 37svh;
+  }
+}
+
+@media (max-width: 767px) {
+  @keyframes story-sun {
+    to {
+      translate: -50% 11svh;
+    }
+  }
+}
+
+/* Four flights, turning at each landing. */
+@keyframes climb {
+  0% {
+    translate: 184px 655px;
+  }
+  25% {
+    translate: 272px 545px;
+  }
+  50% {
+    translate: 168px 425px;
+  }
+  75% {
+    translate: 272px 305px;
+  }
+  95% {
+    translate: 168px 185px;
+  }
+  100% {
+    translate: 220px 170px;
+  }
+}
+
+/* ---------- Depth and touch ---------- */
+
+.gallery-plate {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  will-change: transform;
+}
+
+/* The picture moves inside its frame. */
+.photo {
+  overflow: hidden;
+}
+
+.photo-inner {
+  height: 100%;
+}
+
+/* Each line of a headline rises out of its own slot. The slot leaves room for tails and tall letters. */
+.rise-line-mask {
+  margin-block: -0.14em -0.24em;
+  padding-block: 0.14em 0.24em;
+}
+
+.menu-photo-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.menu-photo-print[data-place] {
+  visibility: visible;
+}
+
+.menu-photo-print[data-place="front"] {
+  z-index: 1;
+}
+
+/* Buttons fill from below, the way coals catch. */
+.sweep,
+.reserve-submit,
+.site-header-reserve {
+  border-radius: 0.875rem;
+  --fill: var(--color-butter);
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 0%;
+}
+
+.sweep.bg-ink,
+.reserve-submit {
+  --fill: var(--color-aubergine);
+}
+
+.text-butter .reserve-submit {
+  --fill: var(--color-butter);
+}
+
+.site-header-reserve {
+  --fill: color-mix(in oklab, var(--button), var(--color-ember) 35%);
+}
+
+.site-header:is([data-tone="karahi"], [data-tone="aubergine"], [data-tone="midnight"]) .site-header-reserve {
+  --fill: var(--color-butter);
+}
+
+@media (hover: hover) {
+  :is(.sweep, .reserve-submit, .site-header-reserve):not(:disabled):hover {
+    background-size: 100% 100%;
+  }
+  .reserve-choice:not(:has(:checked), :has(:disabled)):hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .reserve .reserve-choice:not(:has(:checked), :has(:disabled)):hover {
+    background: rgb(251 239 198 / 0.2);
+  }
+  .reserve-step:not([aria-disabled="true"]):hover,
+  .reserve-close:hover {
+    background: rgb(251 239 198 / 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sweep,
+  .reserve-submit,
+  .site-header-reserve {
+    transition:
+      background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      scale 0.2s;
+  }
+  :is(.sweep, .reserve-submit, .site-header-reserve, .reserve-step):active {
+    scale: 0.96;
+  }
+
+  .photo-inner > * {
+    transition: scale 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .photo:hover .photo-inner > * {
+      scale: 1.035;
+    }
+  }
+
+  .menu-photo-print[data-place="front"] {
+    animation: print-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .nav-link {
+    background: linear-gradient(currentColor, currentColor) 0 88% / 0 2px no-repeat;
+    transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    text-decoration-line: none;
+    background-size: 100% 2px;
+  }
+}
+
+@keyframes print-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+    scale: 1.06;
+  }
+  to {
+    clip-path: inset(0);
+    scale: 1;
+  }
+}
+
+/* Without 3D there is no flight, so the tall tracks close up. */
+html[data-flat] :is(.opening, .nightfall) {
+  height: auto;
+}
+
+html[data-flat] .opening-frame {
+  position: relative;
+  height: auto;
+}
+
+/* A scene that already runs must never sit on top of the photos and words. */
+html[data-flat] .scene-canvas {
+  display: none;
+}
+
+/* ---------- Phones: the scenes fill the screen, and words stay clear of the floating bar ---------- */
+
+@media (max-width: 767px) {
+  .display {
+    text-wrap: balance;
+  }
+  .opening-strip {
+    padding-bottom: var(--dock);
+  }
+  .cold-coals-words {
+    padding-bottom: calc(var(--dock) + 1.5rem);
+  }
+  /* Yellow blocks are for things you can press, so today is only yellow words here. */
+  .visit-day[data-today] {
+    margin-inline: 0;
+    padding-inline: 0;
+    background: none;
+    color: var(--color-marigold);
+  }
+}
+
+@media (max-width: 767px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-flat]) .opening {
+    height: 330lvh;
+  }
+  html:not([data-flat]) .nightfall {
+    height: 270lvh;
+  }
+  html:not([data-flat]) .shot {
+    height: 430lvh;
+  }
+  html:not([data-flat]) .opening-strip {
+    padding-bottom: var(--covered);
+  }
+  html:not([data-flat]) .opening-finale {
+    padding-inline: 12vw;
+  }
+  html:not([data-flat]) .opening-finale h2 {
+    font-size: min(3.7rem, 15.2vw);
+  }
+  html:not([data-flat]) .nightfall-finale {
+    bottom: calc(var(--covered) + 7svh);
+  }
+  html:not([data-flat]) .nightfall-finale h2 {
+    font-size: min(4.4rem, 18vw);
+  }
+  html:not([data-flat]) .shot-words {
+    right: 0;
+    padding-bottom: calc(var(--covered) + 1.25rem);
+  }
+  html:not([data-flat]) .shot-frame::before {
+    background: linear-gradient(transparent 46%, color-mix(in srgb, var(--ground) 82%, transparent) 66%, var(--ground) 88%);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 640px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-flat]) .nightfall-finale {
+    bottom: calc(var(--covered) + 0.5rem);
+  }
+  /* No room for both the word and the moon */
+  html:not([data-flat]) .nightfall-finale > p {
+    display: none;
+  }
+  html:not([data-flat]) .shot-words {
+    padding-bottom: calc(var(--covered) + 0.5rem);
+  }
+  html:not([data-flat]) .shot-words p {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+  }
+}
+
+/* On phones the booking panel is a sheet that comes up from the bar. */
+@media (max-width: 767px) {
+  .reserve {
+    width: 100vw;
+    height: min(94dvh, 45rem);
+    inset: auto 0 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .reserve {
+    translate: 0 100%;
+  }
+  @starting-style {
+    .reserve[open] {
+      translate: 0 100%;
+    }
+  }
+}
+
+@media (max-width: 359px) {
+  .reserve-time {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
+.still-toggle {
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
+@media (scripting: none) or (prefers-reduced-motion: reduce) {
+  .still-toggle {
+    display: none;
+  }
+}
+
+html[data-flat] .still-toggle {
+  display: none;
+}
+
+/* Browsers that cannot mix colours the richer way still get the fade between scenes. */
+@supports not (background: linear-gradient(in oklab, red, blue)) {
+  .dusk {
+    background-image: linear-gradient(var(--tw-gradient-from), var(--tw-gradient-to));
+  }
+  .dusk-to-char {
+    background-image: linear-gradient(var(--color-marigold), var(--color-ember) 42%, var(--color-char));
+  }
+}
+
+/* Short screens: phones held sideways, or very large text. */
+@media (max-height: 479px) {
+  /* The sign starts below the page links instead of behind them. */
+  .opening-still {
+    min-height: 62svh;
+    margin-top: 4.5rem;
+  }
+  .site-header[data-top][data-tone] {
+    background: var(--bar);
+  }
+  .cold-coals-words {
+    padding-top: 5rem;
+  }
+  .shot-picture {
+    height: 88svh;
+  }
+}
+
+/* Windows high contrast replaces every colour, so chosen things need the system's own. */
+@media (forced-colors: active) {
+  .reserve-choice:has(:checked),
+  .phone-bar-ink,
+  .menu-jump a[aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .phone-menu-open span {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  .event-range {
+    appearance: auto;
+  }
+  :is(.sweep, .reserve-submit, .reserve-step, .reserve-close, .site-header-reserve) {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* Without JavaScript the header cannot follow the scenes, so it stays one readable colour. */
+@media (scripting: none) {
+  .site-header[data-top][data-tone] {
+    background: var(--color-sky);
+  }
+}
