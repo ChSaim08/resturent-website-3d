@@ -45,6 +45,15 @@ body {
   box-shadow: none;
 }
 
+/* No scroll bars anywhere. Wheel, touch and keyboard scrolling still work. The second rule is for older Safari. */
+* {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
 /* Keeps focused things clear of the bars. */
 html {
   scroll-padding-block: 4.75rem var(--dock);
@@ -259,7 +268,6 @@ main {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scroll-padding-inline: 1.25rem;
-  scrollbar-color: var(--color-marigold) transparent;
 }
 
 /* Matches PINNED in side-scroll.tsx. */
@@ -275,7 +283,6 @@ main {
     padding-top: 5rem;
     margin-top: 0;
     scroll-snap-type: none;
-    scrollbar-width: none;
   }
 }
 
@@ -297,7 +304,6 @@ main {
     padding-inline: 13vw;
     margin-top: 2.25rem;
     scroll-snap-type: x mandatory;
-    scrollbar-width: none;
   }
   .gallery .gallery-plate {
     scroll-snap-align: center;
@@ -941,7 +947,6 @@ main {
 
 html:has(dialog[open]) {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
 .reserve {
@@ -1017,7 +1022,6 @@ html:has(dialog[open]) {
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scroll-padding-inline: 1.25rem;
-  scrollbar-width: none;
 }
 
 .reserve-day {
@@ -1209,7 +1213,6 @@ html:has(dialog[open]) {
     gap: 0.25rem;
     padding: 0.5rem 1rem;
     overflow-x: auto;
-    scrollbar-width: none;
     background: var(--color-ink);
     color: var(--color-butter);
   }
